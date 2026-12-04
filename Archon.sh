@@ -137,4 +137,11 @@ IN_TUI=0
 STTY_SAVED=""
 
 term_enter() {
-	STTY_
+	STTY_SAVED="$(stty -g 2>/dev/null)"
+	stty -echo 2>/dev/null
+	printf '%s' "${ESC}[?1049h${ESC}[?251"
+	IN_TUI=1
+}
+
+
+
