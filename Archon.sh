@@ -87,6 +87,13 @@ fi
 
 
 
+# ---------- Colors and box Characters ----------
+ESC=$'\e'
+C_RESET="${ESC}[0m"
 
-
+if [[ -z "${NO_COLOR:-}" ]]; then
+	C_SCREEN="${ESC}[0;97;44m"    				# white on blue
+	C_BOX="${ESC}[0;30;47m"					# black on white
+	C_TITLE_DEFAULT="${ESC}[1;34;47m"			# bold blue on white
+	C_TITLE_ERR=""
 
