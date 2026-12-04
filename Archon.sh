@@ -52,7 +52,7 @@ EOF
 }
 
 
-
+# Parse command-Line arguments and determine the execution mode.(--help, --run)
 MODE="menu"
 case "${1:-}" in
 	"")										;;
@@ -61,5 +61,22 @@ case "${1:-}" in
 	-V|--version)	echo "Archon $ARCHON_VERSION"; exit 0				;;
 	*)		echo "[ERROR] Unknown option: $1" >&2; usage >&2; exit 2 	;;
 esac
+
+# Validate terminal for intractive menu
+if [[ "$MODE" == "menu" ]]; then
+	if [[ ! -t 0 || ! -t 1 ]]; then
+		echo "[ERROR] The menu nees an interactive terminal (use --run for a headless backup)" >&2
+		exit 1
+	fi
+
+	if [[ "${TERM:-dumb}" == "dumb" ]]; then
+		echo "[ERROR] Unsupported terminal (TERM=${TERM:-unset})." >&2
+		exit 1
+	fi
+fi
+
+
+
+
 
 
