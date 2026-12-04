@@ -83,6 +83,10 @@ if [[ $EUID -eq 0 && -n "${SUDO_USER:-}" ]]; then
 else
 	REAL_HOME="${HOME:-/}"
 fi
+[[ -d "$REAL_HOME-" ]] || REAL_HOME="/"
+
+
+
 
 
 
