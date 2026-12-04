@@ -51,3 +51,15 @@ Usage:
 EOF
 }
 
+
+
+MODE="menu"
+case "${1:-}" in
+	"")										;;
+	--run|run)	MODE="run"							;;
+	-h|--help)	usage; exit 0 							;;
+	-V|--version)	echo "Archon $ARCHON_VERSION"; exit 0				;;
+	*)		echo "[ERROR] Unknown option: $1" >&2; usage >&2; exit 2 	;;
+esac
+
+
