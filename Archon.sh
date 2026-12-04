@@ -95,5 +95,46 @@ if [[ -z "${NO_COLOR:-}" ]]; then
 	C_SCREEN="${ESC}[0;97;44m"    				# white on blue
 	C_BOX="${ESC}[0;30;47m"					# black on white
 	C_TITLE_DEFAULT="${ESC}[1;34;47m"			# bold blue on white
+	C_TITLE_ERR="${ESC}[1;31;47m"				# bold red on white
+	C_TITLE_OK="${ESC}[1;32;47m"				# bold green on white
+	C_SEL="${ESC}[1;97;44m"           			# bold white on blue (selected row)
+	C_INPUT="${ESC}[1;30;46m"         			# bold black on cyan (input field)
+	C_SHADOW="${ESC}[0;30;40m"        			# black (drop shadow)
+else
+	C_SCREEN=""
+	C_BOX=""
+	C_TITLE_DEFAULT=""
 	C_TITLE_ERR=""
+	C_TITLE_OK=""
+	C_SEL=""
+	C_INPUT=""
+	C_SHADOW=""
+fi
 
+TITLE_COLOR="$C_TITLE_DEFAULT"
+
+
+if [[ "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" =~ [Uu][Tt][Ff]-?8 ]]; then
+	B_TL='╔'; B_TR='╗'; B_BL='╚'; B_BR='╝'; B_H='═'; B_V='║'; B_ML='╠'; B_MR='╣'; MARK='▶'
+else
+	B_TL='+'; B_TR='+'; B_BL='+'; B_BR='+'; B_H='-'; B_V='|'; B_ML='+'; B_MR='+'; MARK='>'
+fi
+
+
+
+# Colors for plain (non-menu) output used by --run
+P_RED=$'\e[0;31m'
+P_GREEN=$'\e[0;32m'
+P_YELLOW=$'\e[0;33m'
+P_BLUE=$'\e[0;34m'
+P_RESET=$'\e[0m'
+
+
+
+
+# ---------- Terminal handling ----------
+IN_TUI=0
+STTY_SAVED=""
+
+term_enter() {
+	STTY_
