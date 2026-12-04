@@ -144,4 +144,29 @@ term_enter() {
 }
 
 
+term_leave() {
+	printf '%s' "${C_RESET}${ESC}[?25h${ESC}[?1049l"
+	if [[ -n "$STTY_SAVED" ]]; then
+		stty "$STTY_SAVED" 2>/dev/null
+	else
+		stty echo 2>/dev/null
+	fi
+	IN_TUI=0
+}
 
+cleanup() {
+	if (( IN_TUI )); then
+		term_leave
+	fi
+
+	# Archon must not leave broken archive behind.
+	if [[ -n "${BK_PARTIAL:-}" && -e  "$BK_PARTIAL" ]]; then
+	       rm -f -- "$BK_PARTIAL"
+	fi
+}
+
+trap cleanup EXIT
+trap'exit 130' INT TERM HUP
+
+ROWS=24
+COLS=80
