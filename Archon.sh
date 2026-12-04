@@ -76,7 +76,13 @@ if [[ "$MODE" == "menu" ]]; then
 fi
 
 
+# Home directory of the real user (also when started with sudo)
 
+if [[ $EUID -eq 0 && -n "${SUDO_USER:-}" ]]; then
+	REAL_HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
+else
+	REAL_HOME="${HOME:-/}"
+fi
 
 
 
