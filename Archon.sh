@@ -238,9 +238,13 @@ fix_path() {
 	fi
 }
 
-
-
-
-
+# Safely quote a string for use in Bash commands.
+shq() {
+	if [[ "$1" == *[\"\$\`\\]* || "$1" == *$'\n'* ]]; then
+		printf '%q' "$1"
+	else
+		printf '"%s"' "$1"
+	fi
+}
 
 
