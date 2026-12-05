@@ -247,4 +247,16 @@ shq() {
 	fi
 }
 
+# Normalize a file path into an absolute canonical path.
+normalize_path() {
+	local p="$1"
+	p="${p/#\~/$REAL_HOME}"
+	
+	[[ "$p" == /* ]] || p="$PWD/$p"
+	realpath -m -- "$p"
+}
+
+
+
+
 
