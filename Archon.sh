@@ -388,3 +388,21 @@ draw_menu() {
 	fi
 
 
+
+	VIS=$n
+	(( VIS > maxv )) && VIS=$maxv
+	
+	(( SEL < TOP )) && TOP=$SEL
+	(( SEL >= TOP + VIS )) && TOP=$(( SEL - VIS + 1 ))
+	
+	(( TOP < 0 )) && TOP=0
+
+	local H=$(( fixed + VIS ))
+	local r0=$(( (ROWS - H) / 2 + 1 ))
+	local c0=$(( (COLS - BOX_W) / 2 + 1 ))
+	local r=$r0 i line text lp rp pos avail sp hl lsp rsp
+	local out="${C_SCREEN}${ESC}[2J"
+
+	printf -v hl '%*s' $(( BOX_W - 2 )) ''
+	hl="${hl// /$B_H}"
+
