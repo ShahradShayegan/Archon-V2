@@ -196,10 +196,26 @@ calc_layout() {
 	TW=$(( BOX_W - 4 ))
 }
 
+
+# ---------- String helpers -------------
 spaces() {
 	local n="$1"
 	(( n < 0 )) && n=0
+	printf -v REPLY '%*s' "$n" ''
+}
 
+trunc() {
+	REPLY="$1"
+	local w="$2"
+	(( w < 1 )) && w=1
+	if (( ${#REPLY} > w )); then
+		if (( w > 3 )); then
+			REPLY="${REPLY:0:w-3}..."
+		else
+			REPLY="${REPLY:0:w}"
+		fi
+	fi
+}
 
 
 
