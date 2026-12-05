@@ -170,3 +170,41 @@ trap'exit 130' INT TERM HUP
 
 ROWS=24
 COLS=80
+
+
+# get the size of terminal
+get_seize() {
+	local sz
+	sz="$(stty size 2>/dev/null)"
+	if [[ "$sz" =~ ^([0-9]+)\ ([0-9]+)$ ]]; then
+		ROWS="${BASH_REMATCH[1]}"
+		COLS="${BASH_REMATCH[2]}"
+	fi
+}
+
+
+# Calculate the menu layout based on  the terminal dismensions.
+BOX_W=72
+TW=68
+
+calc_layout() {
+	get_size
+	BOX_W=72
+	if (( BOX_W > COLS -4 )); then
+		BOX_W=$(( COLS - 4 ))
+	fi
+	TW=$(( BOX_W - 4 ))
+}
+
+spaces() {
+	local n="$1"
+	(( n < 0 )) && n=0
+
+
+
+
+
+
+
+
+
