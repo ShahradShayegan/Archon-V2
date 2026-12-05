@@ -224,6 +224,20 @@ padr() {
 }
 
 
+# fit file path into the specified width
+fix_path() {
+	REPLY="$1"
+	local w="$2"
+	(( w < 1 )) && w=1
+	if (( ${#REPLY} > w )); then
+		if (( w > 3 )); then
+			REPLY="...${REPLY: -$(( w - 3 ))}"
+		else
+			REPLY="${REPLY: -$w}"
+		fi
+	fi
+}
+
 
 
 
