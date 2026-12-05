@@ -480,3 +480,189 @@ draw_menu() {
 		fi
 		(( r++ ))
 	done
+
+	# separator
+	
+	
+	out+="${ESC}[${r};${c0}H${C_BOX}${B_ML}${hl}${B_MR}"
+	
+	(( r++ ))
+
+	# footer
+	
+	
+	if (( n > VIS && ! INPUT_MODE )); then
+		pos="[$(( SEL + 1 ))/$n]"
+		avail=$(( TW - ${#pos} - 1 ))
+		trunc "$MENU_FOOTER" "$avail"
+		
+		
+		padr "$REPLY" "$avail"
+		
+		text="$REPLY $pos"
+	else
+		trunc "$MENU_FOOTER" "$TW"
+		
+		padr "$REPLY" "$TW"
+		text="$REPLY"
+	fi
+	out+="${ESC}[${r};${c0}H${C_BOX}${B_V} ${text} ${B_V}"
+	(( r++ ))
+
+	
+	
+	# bottom border
+	
+	out+="${ESC}[${r};${c0}H${C_BOX}${B_BL}${hl}${B_BR}${C_RESET}"
+
+	printf '%s' "$out"
+}
+
+# menu_run
+menu_run() {
+	SEL="${1:-0}"
+	TOP=0
+	local n=${#MENU_ITEMS[@]} sz_last
+	MENU_CHOICE=-1
+	MENU_KEY=""
+	(( SEL >= n )) && SEL=$(( n - 1 ))
+	(( SEL < 0 )) && SEL=0
+
+	draw_menu
+	sz_last="$ROWS $COLS"
+
+	while true; do
+		read_key nav
+		case "$KEY" in
+			UP)    SEL=$(( (SEL + n - 1) % n )) ;;
+			DOWN)  SEL=$(( (SEL + 1) % n )) ;;
+			HOME)  SEL=0 ;;
+			END)   SEL=$(( n - 1 )) ;;
+			PGUP)  SEL=$(( SEL - VIS )); (( SEL < 0 )) && SEL=0 ;;
+			PGDN)  SEL=$(( SEL + VIS )); (( SEL > n - 1 )) && SEL=$(( n - 1 )) ;;
+			ENTER|RIGHT)
+				MENU_CHOICE=$SEL
+				MENU_KEY=$KEY
+				return 0
+				;;
+			ESC|QUIT|LEFT|BACKSPACE|DOT)
+				MENU_CHOICE=-1
+				MENU_KEY=$KEY
+				return 0
+				;;
+			EOF)
+				MENU_CHOICE=-1
+				MENU_KEY=QUIT
+				return 0
+				;;
+			TIMEOUT)
+				get_size
+				if [[ "$ROWS $COLS" != "$sz_last" ]]; then
+					sz_last="$ROWS $COLS"
+				else
+					continue
+				fi
+				;;
+			*) continue ;;
+		esac
+		draw_menu
+	done
+}
+
+# message_box 
+message_box() {
+	local title="$1" kind="$2" text="$3"
+	calc_layout
+	MENU_TITLE="$title"
+	case "$kind" in
+		err) TITLE_COLOR="$C_TITLE_ERR" ;;
+		ok)  TITLE_COLOR="$C_TITLE_OK" ;;
+		*)   TITLE_COLOR="$C_TITLE_DEFAULT" ;;
+	esac
+	mapfile -t MENU_INFO < <(printf '%s\n' "$text" | fold -s -w "$TW")
+	MENU_ITEMS=("OK")
+	MENU_FOOTER="Enter: close"
+	menu_run 0
+	TITLE_COLOR="$C_TITLE_DEFAULT"
+}
+
+# confirm TITLE TEXT 
+confirm() {
+	calc_layout
+	MENU_TITLE="$1"
+	mapfile -t MENU_INFO < <(printf '%s\n' "$2" | fold -s -w "$TW")
+	MENU_ITEMS=("No, cancel" "Yes, continue")
+	MENU_FOOTER="Up/Down: move   Enter: select"
+	menu_run 0
+	(( MENU_CHOICE == 1 ))
+}
+
+# edit_line TITLE LABEL DEFAULT
+edit_line() {
+	local title="$1" label="$2" buf="${3:-}" pos cp x q rc=0
+	local -a matches
+	pos=${#buf}
+
+	calc_layout
+	MENU_TITLE="$title"
+	mapfile -t MENU_INFO < <(printf '%s\n' "$label" | fold -s -w "$TW")
+	MENU_ITEMS=("")
+	MENU_FOOTER="Enter: accept  Esc: cancel  Tab: complete  Ctrl-U: clear"
+	INPUT_MODE=1
+	SEL=0
+	TOP=0
+
+	while true; do
+		INPUT_BUF="$buf"
+		INPUT_POS=$pos
+		draw_menu
+		read_key text
+		case "$KEY" in
+			ENTER)     INPUT_RESULT="$buf"; rc=0; break ;;
+			ESC|EOF)   INPUT_RESULT="";     rc=1; break ;;
+			LEFT)      (( pos > 0 )) && (( pos-- )) ;;
+			RIGHT)     (( pos < ${#buf} )) && (( pos++ )) ;;
+			HOME)      pos=0 ;;
+			END)       pos=${#buf} ;;
+			CLEAR)     buf=""; pos=0 ;;
+			BACKSPACE)
+				if (( pos > 0 )); then
+					buf="${buf:0:pos-1}${buf:pos}"
+					(( pos-- ))
+				fi
+				;;
+			DELETE)
+				if (( pos < ${#buf} )); then
+					buf="${buf:0:pos}${buf:pos+1}"
+				fi
+				;;
+			TAB)
+				if [[ -n "$buf" ]]; then
+					q="${buf/#\~/$REAL_HOME}"
+					mapfile -t matches < <(compgen -d -- "$q" 2>/dev/null)
+					if (( ${#matches[@]} == 1 )); then
+						buf="${matches[0]}/"
+						pos=${#buf}
+					elif (( ${#matches[@]} > 1 )); then
+						cp="${matches[0]}"
+						for x in "${matches[@]}"; do
+							while [[ "$x" != "$cp"* ]]; do cp="${cp%?}"; done
+						done
+						if (( ${#cp} > ${#q} )); then
+							buf="$cp"
+							pos=${#buf}
+						fi
+					fi
+				fi
+				;;
+			CHAR)
+				buf="${buf:0:pos}${KEY_CHAR}${buf:pos}"
+				(( pos++ ))
+				;;
+		esac
+	done
+
+	INPUT_MODE=0
+	return $rc
+}
+
