@@ -369,3 +369,22 @@ VIS=1
 INPUT_MODE=0
 INPUT_BUF=""
 INPUT_POS=0
+
+
+
+draw_menu() {
+	calc_layout
+
+	local n=${#MENU_ITEMS[@]} ninfo=${#MENU_INFO[@]}
+	local blank=0
+	(( ninfo > 0 )) && blank=1
+	local fixed=$(( 6 + ninfo + blank ))
+	local maxv=$(( ROWS - 2 - fixed ))
+
+	if (( BOX_W < 40 || maxv < 1 )); then
+		printf '%s' "${C_SCREEN}${ESC}[2J${ESC}[1;1HTerminal too small - please enlarge the window.${C_RESET}"
+		VIS=1
+		return
+	fi
+
+
