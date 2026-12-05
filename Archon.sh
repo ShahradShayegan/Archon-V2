@@ -217,6 +217,12 @@ trunc() {
 	fi
 }
 
+padr() {
+	local s="$1" n=$(( $2 - ${#1} ))
+	spaces "$n"
+	REPLY="$s$REPLY"
+}
+
 
 
 
