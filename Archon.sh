@@ -27,7 +27,7 @@ LOG_DIR="$SCRIPT_DIR/Archon_Logs"
 
 
 # Check the user bash version
-if (( BASH_VERSION[0] < 4 )); then
+if (( BASH_VERSINFO[0] < 4 )); then
 	echo "[ERROR] Archon needs Bash 4 or newer." >$2
 	exit 1
 
