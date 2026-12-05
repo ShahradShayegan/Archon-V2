@@ -265,3 +265,92 @@ fix_owner() {
 		chown "$SUDO_USER":"$(id -gn "$SUDO_USER")" "$@" 2>/dev/null || true
 	fi
 }
+
+
+
+
+
+# ---------- Keyboard ----------
+
+KEY=""
+KEY_CHAR=""
+
+# read_key [nav|text]  ->  sets KEY (and KEY_CHAR for typed characters)
+read_key() {
+	local mode="${1:-nav}" ch s1 s2 s3 rc
+	KEY=""
+	
+	
+	
+	KEY_CHAR=""
+
+	IFS= read -rsn1 -t 0.4 ch
+	rc=$?
+	
+	
+	
+	if (( rc > 128 )); then KEY=TIMEOUT; return; fi
+	if (( rc != 0 ));  then KEY=EOF;     return; fi
+
+	
+	case "$ch" in
+		
+		$'\e')
+			if IFS= read -rsn1 -t 0.05 s1; then
+				if [[ "$s1" == "[" || "$s1" == "O" ]]; then
+					IFS= read -rsn1 -t 0.05 s2
+					
+					case "$s2" in
+						A) KEY=UP ;;
+						B) KEY=DOWN ;;
+						C) KEY=RIGHT ;;
+						D) KEY=LEFT ;;
+						H) KEY=HOME ;;
+						F) KEY=END ;;
+						[0-9])
+							IFS= read -rsn1 -t 0.05 s3
+							case "$s2" in
+								1|7) KEY=HOME ;;
+								4|8) KEY=END ;;
+								3)   KEY=DELETE ;;
+								5)   KEY=PGUP ;;
+								6)   KEY=PGDN ;;
+								*)   KEY=OTHER ;;
+							esac
+							;;
+						*) KEY=OTHER ;;
+					esac
+				else
+					KEY=OTHER
+				fi
+			else
+				KEY=ESC
+			fi
+			;;
+		"")            KEY=ENTER ;;
+		
+		$'\x7f'|$'\b') KEY=BACKSPACE ;;
+		$'\t')         KEY=TAB ;;
+		$'\x15')       KEY=CLEAR ;;
+		*)
+			if [[ "$mode" == "text" ]]; then
+				if [[ "$ch" =~ [[:cntrl:]] ]]; then
+					KEY=OTHER
+				else
+					KEY=CHAR
+					KEY_CHAR="$ch"
+				fi
+			else
+				case "$ch" in
+					q|Q) KEY=QUIT ;;
+					j|J) KEY=DOWN ;;
+					k|K) KEY=UP ;;
+					.)   KEY=DOT ;;
+					*)   KEY=OTHER ;;
+				esac
+			fi
+			;;
+	esac
+}
+
+
