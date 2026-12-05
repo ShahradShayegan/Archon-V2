@@ -405,4 +405,78 @@ draw_menu() {
 
 	printf -v hl '%*s' $(( BOX_W - 2 )) ''
 	hl="${hl// /$B_H}"
+	
 
+	# drop shadow
+	
+	
+	
+	if [[ -n "$C_SHADOW" ]] && (( c0 + BOX_W + 1 <= COLS && r0 + H <= ROWS )); then
+		for (( i = r0 + 1; i < r0 + H; i++ )); do
+			out+="${ESC}[${i};$(( c0 + BOX_W ))H${C_SHADOW}  "
+		done
+		printf -v sp '%*s' "$BOX_W" ''
+		out+="${ESC}[$(( r0 + H ));$(( c0 + 2 ))H${C_SHADOW}${sp}"
+	fi
+
+	# top border
+	out+="${ESC}[${r};${c0}H${C_BOX}${B_TL}${hl}${B_TR}"
+	(( r++ ))
+
+	# title
+	trunc "$MENU_TITLE" "$TW"
+	text="$REPLY"
+	lp=$(( (TW - ${#text}) / 2 ))
+	rp=$(( TW - ${#text} - lp ))
+	spaces "$lp"; lsp="$REPLY"
+	spaces "$rp"; rsp="$REPLY"
+	out+="${ESC}[${r};${c0}H${C_BOX}${B_V} ${lsp}${TITLE_COLOR}${text}${C_BOX}${rsp} ${B_V}"
+	(( r++ ))
+
+	# separator
+	out+="${ESC}[${r};${c0}H${C_BOX}${B_ML}${hl}${B_MR}"
+	(( r++ ))
+
+	# info lines
+	for line in "${MENU_INFO[@]}"; do
+		trunc "$line" "$TW"
+		padr "$REPLY" "$TW"
+		out+="${ESC}[${r};${c0}H${C_BOX}${B_V} ${REPLY} ${B_V}"
+		(( r++ ))
+	done
+	if (( blank )); then
+		spaces "$TW"
+		out+="${ESC}[${r};${c0}H${C_BOX}${B_V} ${REPLY} ${B_V}"
+		(( r++ ))
+	fi
+
+	# items
+	for (( i = TOP; i < TOP + VIS; i++ )); do
+		if (( INPUT_MODE )); then
+			local fw=$(( TW - 1 )) start=0 vis cpos before cch after used
+			(( INPUT_POS > fw - 1 )) && start=$(( INPUT_POS - fw + 1 ))
+			vis="${INPUT_BUF:start:fw}"
+			cpos=$(( INPUT_POS - start ))
+			before="${vis:0:cpos}"
+			cch="${vis:cpos:1}"
+			after="${vis:cpos+1}"
+			[[ -z "$cch" ]] && cch=" "
+			used=$(( ${#before} + 1 + ${#after} ))
+			spaces $(( TW - used ))
+			out+="${ESC}[${r};${c0}H${C_BOX}${B_V} ${C_INPUT}${before}${ESC}[7m${cch}${ESC}[27m${after}${REPLY}${C_BOX} ${B_V}"
+		else
+			if (( i == SEL )); then
+				text="$MARK ${MENU_ITEMS[i]}"
+			else
+				text="  ${MENU_ITEMS[i]}"
+			fi
+			trunc "$text" "$TW"
+			padr "$REPLY" "$TW"
+			if (( i == SEL )); then
+				out+="${ESC}[${r};${c0}H${C_BOX}${B_V}${C_SEL} ${REPLY} ${C_BOX}${B_V}"
+			else
+				out+="${ESC}[${r};${c0}H${C_BOX}${B_V} ${REPLY} ${B_V}"
+			fi
+		fi
+		(( r++ ))
+	done
