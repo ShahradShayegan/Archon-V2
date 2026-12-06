@@ -1315,3 +1315,66 @@ headless_main() {
 	engine_run
 	exit $?
 }
+
+
+# ---------- Screens ----------
+
+sources_menu() {
+	local sel=0 act i idx start new=()
+
+	while true; do
+		MENU_TITLE="Directories to back up"
+		if (( ${#SOURCE_DIRS[@]} == 0 )); then
+			MENU_INFO=("Nothing selected yet. Add at least one directory.")
+		else
+			MENU_INFO=("Select a directory in the list to remove it.")
+		fi
+		calc_layout
+		MENU_ITEMS=()
+		ACT=()
+		for i in "${!SOURCE_DIRS[@]}"; do
+			fit_path "${SOURCE_DIRS[i]}" $(( TW - 4 ))
+			MENU_ITEMS+=("$REPLY")
+			ACT+=("rm:$i")
+		done
+		MENU_ITEMS+=("+ Add a directory...");  ACT+=("add")
+		MENU_ITEMS+=("< Back");                ACT+=("back")
+		MENU_FOOTER="Up/Down: move  Enter: select  Esc: back"
+
+		menu_run "$sel"
+
+		if (( MENU_CHOICE < 0 )); then
+			case "$MENU_KEY" in
+				ESC|QUIT|LEFT|BACKSPACE) return 0 ;;
+				*) continue ;;
+			esac
+		fi
+		sel=$MENU_CHOICE
+		act="${ACT[MENU_CHOICE]}"
+
+		case "$act" in
+			back) return 0 ;;
+			add)
+				start="$REAL_HOME"
+				if (( ${#SOURCE_DIRS[@]} > 0 )); then
+					start="$(dirname "${SOURCE_DIRS[${#SOURCE_DIRS[@]}-1]}")"
+				fi
+				if browse_dir source "$start"; then
+					add_source "$PICKED_DIR"
+				fi
+				;;
+			rm:*)
+				idx="${act#rm:}"
+				if confirm "Remove directory" "Remove ${SOURCE_DIRS[idx]} from the backup list?"; then
+					new=()
+					for i in "${!SOURCE_DIRS[@]}"; do
+						(( i == idx )) || new+=("${SOURCE_DIRS[i]}")
+					done
+					SOURCE_DIRS=("${new[@]}")
+					save_config
+					(( sel > 0 )) && (( sel-- ))
+				fi
+				;;
+		esac
+	done
+}
