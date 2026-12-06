@@ -1153,4 +1153,32 @@ engine_validate_sources() {
 
 
 
+# Checks the destination is not inside a source BEFORE creating anything
+engine_make_backup_dir() {
+	local want dir created=0
+	want="$(realpath -m -- "$BACKUP_DIR")"
 
+	for dir in "${VALIDATED_DIRS[@]}"; do
+		if [[ "$want" == "$dir" || "$want" == "$dir/"* ]]; then
+			emit ERROR "Backup directory is inside a source directory: $dir"
+			return 1
+		fi
+	done
+
+	[[ -d "$want" ]] || created=1
+	if ! mkdir -p -- "$want" 2>/dev/null; then
+		emit ERROR "Cannot create backup directory: $want"
+		return 1
+	fi
+
+	RESOLVED_BACKUP_DIR="$(realpath -e -- "$want")"
+	BACKUP_FILE="$RESOLVED_BACKUP_DIR/${BACKUP_PREFIX}_${ENG_DATE}.tar.gz"
+
+	# Only change ownership of a directory we just created
+	if (( created )); then
+		fix_owner "$RESOLVED_BACKUP_DIR"
+	fi
+
+	emit INFO "Backup directory: $RESOLVED_BACKUP_DIR"
+	return 0
+}
