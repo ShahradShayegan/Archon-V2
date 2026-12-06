@@ -3,7 +3,7 @@
 # ===========================================
 # Archon
 # Intractive backup menu and backup engine
-# Vesion: 2.4.0
+# Version: 2.4.0
 # ===========================================
 
 
@@ -30,7 +30,7 @@ LOG_DIR="$SCRIPT_DIR/Archon_Logs"
 if (( BASH_VERSINFO[0] < 4 )); then
 	echo "[ERROR] Archon needs Bash 4 or newer." >$2
 	exit 1
-
+fi
 # Copy the Version from the top of the file
 ARCHON_VERSION="$(grep -m1 '^# Version:' "${BASH_SOURCE[0]}" | sed 's/^# Version: *//')"
 ARCHON_VERSION="${ARCHON_VERSION:-?}"
@@ -83,7 +83,7 @@ if [[ $EUID -eq 0 && -n "${SUDO_USER:-}" ]]; then
 else
 	REAL_HOME="${HOME:-/}"
 fi
-[[ -d "$REAL_HOME-" ]] || REAL_HOME="/"
+[[ -d "$REAL_HOME" ]] || REAL_HOME="/"
 
 
 
@@ -139,7 +139,7 @@ STTY_SAVED=""
 term_enter() {
 	STTY_SAVED="$(stty -g 2>/dev/null)"
 	stty -echo 2>/dev/null
-	printf '%s' "${ESC}[?1049h${ESC}[?251"
+	printf '%s' "${ESC}[?1049h${ESC}[?25l"
 	IN_TUI=1
 }
 
