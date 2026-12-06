@@ -844,6 +844,24 @@ set_backup_dir() {
 }
 
 
+# ------------- Directory browser ----------
+SUBDIRS=()
+PICKED_DIR=""
+INPUT_RESULT=""
 
+list_subdirs() {  # list_subdirs DIR SHOW_HIDDEN  ->  SUBDIRS
+	local dir="$1" hidden="$2" d had_null=0 had_dot=0
+	SUBDIRS=()
+	shopt -q nullglob && had_null=1
+	shopt -q dotglob && had_dot=1
+	shopt -s nullglob
+	if (( hidden )); then shopt -s dotglob; else shopt -u dotglob; fi
+	for d in "$dir"/*/; do
+		d="${d%/}"
+		SUBDIRS+=("${d##*/}")
+	done
+	(( had_null )) || shopt -u nullglob
+	if (( had_dot )); then shopt -s dotglob; else shopt -u dotglob; fi
+}
 
 
