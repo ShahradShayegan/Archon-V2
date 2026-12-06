@@ -1283,4 +1283,35 @@ engine_run() {
 		emit INFO "Backup file: $BACKUP_FILE"
 	fi
 	return $rc
+
+}
+
+
+# Headless entry point (--run): same checks and messages, no menu
+headless_main() {
+	BK_MODE="plain"
+	init_logging
+	flush_log_notice
+
+	if [[ ! -f "$CONFIG_FILE" ]]; then
+		emit ERROR "Configuration file not found: $CONFIG_FILE"
+		exit 1
+	fi
+	load_config
+
+	if (( ! CFG_HAS_SOURCE_DIRS )); then
+		emit ERROR "SOURCE_DIRS is not defined in configuration."
+		exit 1
+	fi
+	if (( ${#SOURCE_DIRS[@]} == 0 )); then
+		emit ERROR "No source directories configured."
+		exit 1
+	fi
+	if (( ! CFG_HAS_BACKUP_DIR )); then
+		emit ERROR "BACKUP_DIR is not defined in configuration."
+		exit 1
+	fi
+
+	engine_run
+	exit $?
 }
