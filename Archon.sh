@@ -225,7 +225,7 @@ padr() {
 
 
 # fit file path into the specified width
-fix_path() {
+fit_path() {
 	REPLY="$1"
 	local w="$2"
 	(( w < 1 )) && w=1
