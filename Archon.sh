@@ -865,3 +865,31 @@ list_subdirs() {  # list_subdirs DIR SHOW_HIDDEN  ->  SUBDIRS
 }
 
 
+
+
+# browse_dir MODE(source|dest) START_DIR  ->  PICKED_DIR; returns 1 if cancelled
+browse_dir() {
+	local mode="$1" cur focus="" hidden=0 sel i act name p
+	cur="$(normalize_path "$2")"
+	while [[ ! -d "$cur" && "$cur" != "/" ]]; do
+		cur="$(dirname "$cur")"
+	done
+	PICKED_DIR=""
+
+	while true; do
+		list_subdirs "$cur" "$hidden"
+
+		MENU_ITEMS=()
+		ACT=()
+		MENU_ITEMS+=("[ Use this directory ]");  ACT+=("select")
+		if [[ "$cur" != "/" ]]; then
+			MENU_ITEMS+=("[ .. Go up one level ]"); ACT+=("up")
+		fi
+		MENU_ITEMS+=("[ Type a path... ]");      ACT+=("type")
+		if [[ "$mode" == "dest" ]]; then
+			MENU_ITEMS+=("[ + New folder here ]"); ACT+=("new")
+		fi
+		for name in "${SUBDIRS[@]}"; do
+			MENU_ITEMS+=("$name/")
+			ACT+=("dir:$name")
+		done
