@@ -1009,3 +1009,18 @@ init_logging() {
 		fix_owner_r "$LOG_DIR"
 		return 0
 	fi
+
+	local fallback_dir fallback_file
+	fallback_dir="${TMPDIR:-/tmp}/Archon_Logs_$(id -u)"
+	fallback_file="$fallback_dir/archon_$(date +"%Y-%m-%d").log"
+
+	if mkdir -p "$fallback_dir" 2>/dev/null && touch "$fallback_file" 2>/dev/null; then
+		LOG_NOTICE="Cannot write to $LOG_DIR. Logging to $fallback_file instead."
+		LOG_DIR="$fallback_dir"
+		LOG_FILE="$fallback_file"
+		return 0
+	fi
+
+	LOG_NOTICE="File logging is disabled (no writable log location)."
+	LOG_FILE=""
+}
