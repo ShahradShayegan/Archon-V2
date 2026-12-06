@@ -1219,3 +1219,48 @@ engine_create() {
 	return 0
 }
 
+
+engine_verify() {
+	emit INFO "Verifying backup archive ..."
+	if [[ ! -s "$BACKUP_FILE" ]]; then
+		emit ERROR "Backup archive is missing or empty."
+		rm -f -- "$BACKUP_FILE"
+		return 1
+	fi
+
+	if tar -tzf "$BACKUP_FILE" >/dev/null 2>&1; then
+		emit OK "Backup archive verified successfully."
+		return 0
+	fi
+
+	emit ERROR "Backup archive verification failed."
+	rm -f -- "$BACKUP_FILE"
+	return 1
+}
+
+
+
+engine_retention() {
+	(( ENG_KEEP > 0 )) || return 0
+
+	emit INFO "Retention: keeping the newest $ENG_KEEP archive(s) named ${BACKUP_PREFIX}_*.tar.gz"
+
+	local entry file count=0 removed=0
+	while IFS= read -r -d '' entry; do
+		file="${entry#* }"
+		count=$((count + 1))
+
+		(( count > ENG_KEEP )) || continue
+		[[ "$file" != "$BACKUP_FILE" ]] || continue   # never delete the new archive
+
+		if rm -f -- "$file"; then
+			emit INFO "Removed old backup: $file"
+			removed=$((removed + 1))
+		else
+			emit WARN "Could not remove old backup: $file"
+		fi
+	done < <(find "$RESOLVED_BACKUP_DIR" -maxdepth 1 -type f -name "${BACKUP_PREFIX}_*.tar.gz" -printf '%T@ %p\0' | sort -z -rn)
+
+	emit INFO "Retention finished: $removed removed"
+	return 0
+}
