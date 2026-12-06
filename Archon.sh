@@ -671,7 +671,7 @@ edit_line() {
 
 # ------------ Configuration ------------
 
-SOURCE_DIR=()
+SOURCE_DIRS=()
 BACKUP_DIR=""
 
 BACKUP_PREFIX="backup"
@@ -685,15 +685,31 @@ CONFIG_BACKED_UP=0
 # a flag varible for check the configuration has the source dir's or not
 CFG_HAS_SOURCE_DIRS=0
 
-
 # a flag varible for check the configuration has the backup dir or not
 CFG_HAS_BACKUP_DIR=0
 
 
 
 load_config() {
-	unset SOURCE_SIR BACKUP_DIR BACKUP_PREFIX DATE_FORMAT KEEP_LAST
+	unset SOURCE_DIRS BACKUP_DIR BACKUP_PREFIX DATE_FORMAT KEEP_LAST
 
 	if [[ -f "$CONFIG_FILE" ]]; then
 		source "$CONFIG_FILE"
+	fi
+
+	
+	CFG_HAS_SOURCE_DIRS=0
+
+	CFG_HAS_BACKUP_DIR=0
+	
+
+	# check for SOURCE_DIRS have data(dir's) or not 
+	if declare -p SOURCE_DIRS >/dev/null 2>&1; then
+		CFG_HAS_SOURCE_DIRS=1
+	else
+		SOURCE_DIRS=()
+	fi 
+	
+
+	[[ -n "${BACKUP_DIR:-}" ]] && CFG_HAS_BACKUP_DIR=1
 
