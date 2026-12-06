@@ -801,7 +801,7 @@ is_inside() {
 
 # what directories are going to backup list
 add_source() {
-	local p s pd
+	local p s bd
 	p="$(normalize_path "$1")"
 
 	if [[ ! -d "$p" ]]; then
