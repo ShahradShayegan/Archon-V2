@@ -716,7 +716,7 @@ load_config() {
 	BACKUP_PREFIX="${BACKUP_PREFIX:-backup}"
 	DATE_FORMAT="${DATE_FORMAT:-%Y-%m-%d_%H-%M-%S}"
 	KEEP_LAST="${KEEP_LAST:-0}"
-	[[ -n "${BAKCUP_DIR:-}" ]] || BACKUP_DIR="$SCRIPT_DIR/Archon_Backups"
+	[[ -n "${BACKUP_DIR:-}" ]] || BACKUP_DIR="$SCRIPT_DIR/Archon_Backups"
 }
 
 
