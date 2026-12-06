@@ -173,7 +173,7 @@ COLS=80
 
 
 # get the size of terminal
-get_seize() {
+get_size() {
 	local sz
 	sz="$(stty size 2>/dev/null)"
 	if [[ "$sz" =~ ^([0-9]+)\ ([0-9]+)$ ]]; then
