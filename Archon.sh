@@ -1378,3 +1378,225 @@ sources_menu() {
 		esac
 	done
 }
+
+
+
+
+
+choose_destination() {
+	if browse_dir dest "$BACKUP_DIR"; then
+		set_backup_dir "$PICKED_DIR"
+	fi
+}
+
+settings_menu() {
+	local sel=0 act v example
+
+	while true; do
+		MENU_TITLE="Settings"
+		example="$(date +"$DATE_FORMAT" 2>/dev/null)"
+		MENU_INFO=("Archive name:  ${BACKUP_PREFIX}_${example}.tar.gz")
+		MENU_ITEMS=()
+		ACT=()
+		MENU_ITEMS+=("Filename prefix : $BACKUP_PREFIX");  ACT+=("prefix")
+		MENU_ITEMS+=("Date format     : $DATE_FORMAT");    ACT+=("date")
+		if [[ "$KEEP_LAST" =~ ^[0-9]+$ ]] && (( 10#$KEEP_LAST == 0 )); then
+			MENU_ITEMS+=("Keep last       : off (keep all backups)")
+		else
+			MENU_ITEMS+=("Keep last       : $KEEP_LAST newest backups")
+		fi
+		ACT+=("keep")
+		MENU_ITEMS+=("< Back");                            ACT+=("back")
+		MENU_FOOTER="Up/Down: move  Enter: change  Esc: back"
+
+		menu_run "$sel"
+
+		if (( MENU_CHOICE < 0 )); then
+			case "$MENU_KEY" in
+				ESC|QUIT|LEFT|BACKSPACE) return 0 ;;
+				*) continue ;;
+			esac
+		fi
+		sel=$MENU_CHOICE
+		act="${ACT[MENU_CHOICE]}"
+
+		case "$act" in
+			back) return 0 ;;
+			prefix)
+				if edit_line "Filename prefix" "Letters, digits, '.', '_' and '-' only." "$BACKUP_PREFIX"; then
+					v="$INPUT_RESULT"
+					if [[ -z "$v" ]]; then
+						:
+					elif [[ "$v" =~ ^[A-Za-z0-9._-]+$ ]]; then
+						BACKUP_PREFIX="$v"
+						save_config
+					else
+						message_box "Invalid prefix" err "Use only letters, digits, '.', '_' and '-' (no spaces or slashes)."
+					fi
+				fi
+				;;
+			date)
+				if edit_line "Date format" "Format for the timestamp in the filename (see 'man date'). No spaces or slashes." "$DATE_FORMAT"; then
+					v="$INPUT_RESULT"
+					example="$(date +"$v" 2>/dev/null)"
+					if [[ -z "$v" ]]; then
+						:
+					elif [[ -z "$example" || "$example" =~ [[:space:]/] ]]; then
+						message_box "Invalid date format" err "That format produces an unusable filename ('$example'). Avoid spaces and slashes."
+					else
+						DATE_FORMAT="$v"
+						save_config
+					fi
+				fi
+				;;
+			keep)
+				if edit_line "Keep last" "Number of newest archives to keep. 0 keeps everything (retention off)." "$KEEP_LAST"; then
+					v="$INPUT_RESULT"
+					if [[ -z "$v" ]]; then
+						:
+					elif [[ "$v" =~ ^[0-9]+$ ]]; then
+						KEEP_LAST=$(( 10#$v ))
+						save_config
+					else
+						message_box "Invalid number" err "Enter a whole number (0 or more)."
+					fi
+				fi
+				;;
+		esac
+	done
+}
+
+view_log() {
+	local latest n=12 lines=()
+	latest="$(ls -1 "$LOG_DIR"/archon_*.log 2>/dev/null | tail -n 1)"
+
+	if [[ -z "$latest" ]]; then
+		message_box "Latest log" info "No log files yet. Run a backup first."
+		return
+	fi
+
+	calc_layout
+	n=$(( ROWS - 12 ))
+	(( n > 20 )) && n=20
+	(( n < 3 )) && n=3
+	mapfile -t lines < <(tail -n "$n" "$latest")
+
+	MENU_TITLE="${latest##*/}"
+	MENU_INFO=("${lines[@]}")
+	MENU_ITEMS=("Close")
+	MENU_FOOTER="Enter: close"
+	TITLE_COLOR="$C_TITLE_DEFAULT"
+	menu_run 0
+}
+
+run_backup() {
+	local rc i total start keep
+
+	if (( ${#SOURCE_DIRS[@]} == 0 )); then
+		message_box "Nothing to back up" err "Add at least one directory first (Choose directories to back up)."
+		return
+	fi
+	save_config || return
+
+	BK_MODE="tui"
+	BK_LINES=()
+	BK_TITLE="Backup in progress"
+	TITLE_COLOR="$C_TITLE_DEFAULT"
+
+	init_logging
+	flush_log_notice
+	engine_run
+	rc=$?
+	BK_MODE="plain"
+
+	# final result box
+	calc_layout
+	keep=$(( ROWS - 14 ))
+	(( keep < 3 )) && keep=3
+	total=${#BK_LINES[@]}
+	start=0
+	(( total > keep )) && start=$(( total - keep ))
+	MENU_INFO=()
+	for (( i = start; i < total; i++ )); do
+		MENU_INFO+=("${BK_LINES[i]}")
+	done
+	if (( rc == 0 )); then
+		MENU_TITLE="Backup finished"
+		TITLE_COLOR="$C_TITLE_OK"
+		fit_path "$BACKUP_FILE" $(( TW - 9 ))
+		MENU_INFO+=("" "Archive: $REPLY")
+	else
+		MENU_TITLE="Backup failed"
+		TITLE_COLOR="$C_TITLE_ERR"
+	fi
+	MENU_ITEMS=("Back to the menu")
+	MENU_FOOTER="Enter: back to the menu"
+	menu_run 0
+	TITLE_COLOR="$C_TITLE_DEFAULT"
+}
+
+main_menu() {
+	local sel=0 act i count dest suffix
+
+	while true; do
+		calc_layout
+		count=${#SOURCE_DIRS[@]}
+
+		MENU_TITLE="ARCHON $ARCHON_VERSION  -  Backup Manager"
+		MENU_INFO=()
+		if (( count == 0 )); then
+			MENU_INFO+=("Back up : (nothing selected yet)")
+		else
+			if (( count == 1 )); then
+				MENU_INFO+=("Back up : 1 directory")
+			else
+				MENU_INFO+=("Back up : $count directories")
+			fi
+			for (( i = 0; i < count && i < 3; i++ )); do
+				fit_path "${SOURCE_DIRS[i]}" $(( TW - 4 ))
+				MENU_INFO+=("    $REPLY")
+			done
+			if (( count > 3 )); then
+				MENU_INFO+=("    ... and $(( count - 3 )) more")
+			fi
+		fi
+		dest="$BACKUP_DIR"
+		suffix=""
+		[[ -d "$dest" ]] || suffix=" (new)"
+		fit_path "$dest" $(( TW - 10 - ${#suffix} ))
+		MENU_INFO+=("Save to : $REPLY$suffix")
+
+		MENU_ITEMS=(
+			"Run backup now"
+			"Choose directories to back up"
+			"Choose where backups are saved"
+			"Settings (name, date format, retention)"
+			"View latest log"
+			"Quit"
+		)
+		ACT=(run sources dest settings log quit)
+		MENU_FOOTER="Up/Down: move   Enter: select   q: quit"
+		TITLE_COLOR="$C_TITLE_DEFAULT"
+
+		menu_run "$sel"
+
+		if (( MENU_CHOICE < 0 )); then
+			case "$MENU_KEY" in
+				ESC|QUIT) return 0 ;;
+				*) continue ;;
+			esac
+		fi
+		sel=$MENU_CHOICE
+		act="${ACT[MENU_CHOICE]}"
+
+		case "$act" in
+			run)      run_backup ;;
+			sources)  sources_menu ;;
+			dest)     choose_destination ;;
+			settings) settings_menu ;;
+			log)      view_log ;;
+			quit)     return 0 ;;
+		esac
+	done
+}
+
