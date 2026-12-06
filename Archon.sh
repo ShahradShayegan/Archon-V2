@@ -762,7 +762,7 @@ write_config() {
 
 save_config() {
 	local tmp 
-	mkdir -P "$CONFIG_DIR" 2>/dev/null
+	mkdir -p "$CONFIG_DIR" 2>/dev/null
 
 	# keep a copy of the last configuration
 	if [[ -f "$CONFIG_FILE" && $CONFIG_BACKED_UP -eq  0 ]]; then
