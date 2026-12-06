@@ -769,7 +769,7 @@ save_config() {
 		cp -p "$CONFIG_FILE" "$CONFIG_FILE.bak" 2>/dev/null && CONFIG_BACKED_UP=1
 	fi
 
-	if ! tmp="$(mktemp "$CONFIG_DIR/.Archon,conf.XXXXX" 2>/dev/null)"; then
+	if ! tmp="$(mktemp "$CONFIG_DIR/.Archon.conf.XXXXXX" 2>/dev/null)"; then
 		message_box "Cannot save setiing" err "Could not write to $CONFIG_DIR. Check the premissions of this directory."
 		return 1
 
