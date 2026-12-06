@@ -978,3 +978,34 @@ browse_dir() {
 	done
 }
 
+
+
+
+
+
+
+# ---------- Logging ----------
+
+LOGGING_READY=0
+LOG_FILE=""
+LOG_NOTICE=""
+
+# Give ownership back to the real user when started with sudo (recursive)
+fix_owner_r() {
+	if [[ $EUID -eq 0 && -n "${SUDO_USER:-}" ]]; then
+		chown -R "$SUDO_USER":"$(id -gn "$SUDO_USER")" "$@" 2>/dev/null || true
+	fi
+}
+
+
+
+# Creates Archon_Logs (or a per-user fallback in /tmp) the first time it is needed
+init_logging() {
+	(( LOGGING_READY )) && return 0
+	LOGGING_READY=1
+	LOG_FILE="$LOG_DIR/archon_$(date +"%Y-%m-%d").log"
+
+	if mkdir -p "$LOG_DIR" 2>/dev/null && touch "$LOG_FILE" 2>/dev/null; then
+		fix_owner_r "$LOG_DIR"
+		return 0
+	fi
