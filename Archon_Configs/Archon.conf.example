@@ -1,0 +1,33 @@
+# =============================
+# Archon - example configuration
+# =============================
+#
+# Copy this file to Archon.conf and edit it:
+#
+#     cp Archon_Configs/Archon.conf.example Archon_Configs/Archon.conf
+#
+# or just run ./Archon_Menu.sh and set everything from the menu
+# (it creates Archon.conf for you).
+#
+# This file is read by bash, so keep the syntax exactly as shown.
+
+# Required: directories to back up (absolute paths, one per line)
+SOURCE_DIRS=(
+	"/home/user/Documents"
+	"/home/user/Pictures"
+)
+
+# Required: where backup archives are stored
+# (created automatically if it does not exist)
+BACKUP_DIR="/home/user/Archon_Backups"
+
+# Optional: archive filename prefix (letters, digits, . _ - only)
+# Result: <prefix>_<timestamp>.tar.gz, for example backup_2026-12-07_14-30-05.tar.gz
+BACKUP_PREFIX="backup"
+
+# Optional: timestamp format used in the filename (see "man date")
+# Must not produce spaces or slashes.
+DATE_FORMAT="%Y-%m-%d_%H-%M-%S"
+
+# Optional: keep only the newest N archives (0 = keep everything)
+KEEP_LAST=0

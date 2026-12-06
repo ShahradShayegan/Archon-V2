@@ -1,7 +1,13 @@
-Archon-V2/Archon_Configs/Archon.conf.*
-Archon-V2/Archon_Configs/Archon.conf
+# Personal settings (created by the menu, or copied from the example)
+Archon_Configs/Archon.conf
+Archon_Configs/*.bak
+Archon_Configs/.Archon.conf.*
 
+# Logs and backup archives
+Archon_Logs/*
+Archon_Backups/*
+!Archon_Logs/.gitkeep
+!Archon_Backups/.gitkeep
 
-Archon-V2/Archon_Backups/*
-
-Archon-V2/Archon_Logs/*
+# Local test suite (not published)
+tests/
