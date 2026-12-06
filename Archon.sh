@@ -1264,3 +1264,23 @@ engine_retention() {
 	emit INFO "Retention finished: $removed removed"
 	return 0
 }
+
+# Runs the whole backup; returns 0 on success, 1 on failure
+engine_run() {
+	local rc=0
+	emit INFO "Starting Archon."
+
+	engine_prepare \
+		&& engine_validate_sources \
+		&& engine_make_backup_dir \
+		&& engine_create \
+		&& engine_verify \
+		&& engine_retention \
+		|| rc=1
+
+	if (( rc == 0 )); then
+		emit OK "Backup completed successfully!"
+		emit INFO "Backup file: $BACKUP_FILE"
+	fi
+	return $rc
+}
