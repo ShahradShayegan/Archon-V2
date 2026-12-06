@@ -166,7 +166,7 @@ cleanup() {
 }
 
 trap cleanup EXIT
-trap'exit 130' INT TERM HUP
+trap 'exit 130' INT TERM HUP
 
 ROWS=24
 COLS=80
