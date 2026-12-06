@@ -933,5 +933,48 @@ browse_dir() {
 		fi
 
 
-
+		act="${ACT[MENU_CHOICE]}"
+		case "$act" in
+			select)
+				PICKED_DIR="$cur"
+				return 0
+				;;
+			up)
+				focus="${cur##*/}"
+				cur="$(dirname "$cur")"
+				;;
+			dir:*)
+				cur="${cur%/}/${act#dir:}"
+				;;
+			type)
+				if edit_line "Type a path" "Enter the full path of a directory." "${cur%/}/"; then
+					[[ -z "${INPUT_RESULT// /}" ]] && continue
+					p="$(normalize_path "$INPUT_RESULT")"
+					if [[ "$mode" == "source" && ! -d "$p" ]]; then
+						message_box "Not a directory" err "$p is not an existing directory."
+						continue
+					fi
+					PICKED_DIR="$p"
+					return 0
+				fi
+				;;
+			new)
+				if edit_line "New folder" "Name of the new folder to create in $cur" ""; then
+					name="$INPUT_RESULT"
+					[[ -z "$name" ]] && continue
+					if [[ "$name" == */* || "$name" == "." || "$name" == ".." ]]; then
+						message_box "Invalid name" err "A folder name cannot contain / or be . or .."
+						continue
+					fi
+					if mkdir -- "${cur%/}/$name" 2>/dev/null; then
+						fix_owner "${cur%/}/$name"
+						cur="${cur%/}/$name"
+					else
+						message_box "Cannot create folder" err "Could not create ${cur%/}/$name (check the permissions)."
+					fi
+				fi
+				;;
+		esac
+	done
+}
 
