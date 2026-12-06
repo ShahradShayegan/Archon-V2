@@ -1600,3 +1600,15 @@ main_menu() {
 	done
 }
 
+
+# ---------- Start ----------
+
+if [[ "$MODE" == "run" ]]; then
+	headless_main
+fi
+
+load_config
+term_enter
+main_menu
+term_leave
+printf '%s\n' "Archon menu closed."
