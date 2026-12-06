@@ -1024,3 +1024,71 @@ init_logging() {
 	LOG_NOTICE="File logging is disabled (no writable log location)."
 	LOG_FILE=""
 }
+
+
+
+
+write_log() {
+	[[ -n "$LOG_FILE" ]] || return 0
+	printf '%s [%s] %s\n' "$(date +"%Y-%m-%d %H:%M:%S")" "$1" "$2" 2>/dev/null >> "$LOG_FILE" || true
+}
+
+BK_MODE="plain"      # plain = print to the terminal, tui = show inside the menu
+BK_LINES=()
+BK_TITLE=""
+BK_PARTIAL=""
+
+# Progress box shown inside the menu while a backup runs
+draw_progress() {
+	calc_layout
+	local keep=$(( ROWS - 12 )) total=${#BK_LINES[@]} start=0 i
+	(( keep < 3 )) && keep=3
+	(( total > keep )) && start=$(( total - keep ))
+	MENU_TITLE="$BK_TITLE"
+	MENU_INFO=()
+	for (( i = start; i < total; i++ )); do
+		MENU_INFO+=("${BK_LINES[i]}")
+	done
+	MENU_ITEMS=()
+	MENU_FOOTER="Please wait..."
+	SEL=0
+	TOP=0
+	draw_menu
+}
+
+# emit LEVEL MESSAGE: write to the log file and show it (terminal or menu box)
+emit() {
+	local level="$1" msg="$2" col="" rst="" stream=1
+	write_log "$level" "$msg"
+
+	if [[ "$BK_MODE" == "tui" ]]; then
+		BK_LINES+=("[$level] $msg")
+		draw_progress
+		return 0
+	fi
+
+	case "$level" in
+		WARN|ERROR) stream=2 ;;
+	esac
+	if [[ -t $stream && -z "${NO_COLOR:-}" ]]; then
+		case "$level" in
+			INFO)  col="$P_BLUE" ;;
+			OK)    col="$P_GREEN" ;;
+			WARN)  col="$P_YELLOW" ;;
+			ERROR) col="$P_RED" ;;
+		esac
+		rst="$P_RESET"
+	fi
+	if (( stream == 2 )); then
+		printf '%s[%s]%s %s\n' "$col" "$level" "$rst" "$msg" >&2
+	else
+		printf '%s[%s]%s %s\n' "$col" "$level" "$rst" "$msg"
+	fi
+}
+
+flush_log_notice() {
+	if [[ -n "$LOG_NOTICE" ]]; then
+		emit WARN "$LOG_NOTICE"
+		LOG_NOTICE=""
+	fi
+}
