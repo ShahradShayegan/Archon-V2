@@ -782,6 +782,8 @@ is_inside() {
 }
 
 
+
+# what directories are going to backup list
 add_source() {
 	local p s pd
 	p="$(normalize_path "$1")"
@@ -814,3 +816,34 @@ add_source() {
 	SOURCE_DIRS+=("$p")
 	save_config
 }
+
+
+
+
+set_backup_dir() {
+	local p s
+	p="$(normalize_path "$1")"
+
+	if [[ "$p" == "/" ]]; then
+		message_box "Not allowed" err "The root directory (/) cannot be used as the backup destintaion"
+		return 1
+	fi
+	if [[ -e "$p" && ! -d "$p" ]]; then
+		message_box "Not a directory" err "$p exists but is not a directory."
+		return 1
+	fi
+	for s in  "${SOURCE_DIRS[@]}"; do
+		if is_inside "$p" "$s"; then
+			message_box "Not allowed" err "This location is inside a directory you back up ($s). Pick a diffrent destination."
+			return 1
+		fi
+	done
+	BACKUP_DIR="$p"
+	save_config
+	
+}
+
+
+
+
+
