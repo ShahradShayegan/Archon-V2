@@ -720,3 +720,28 @@ load_config() {
 }
 
 
+
+write_config() {
+	local d
+	printf '# =============================\n'
+	printf '# Archon\n'
+	printf '# Version: %s\n' "$ARCHON_VERSION"
+	printf '# =============================\n'
+	printf '# Written by Archon - you can still edit this file by hand.\n\n'
+	printf '# Required: directories to backup (absolute paths)\n'
+
+	if (( ${#SOURCE_DIRS[@]} == 0 )); then
+		printf 'SOURCE_DIRS=()\n'
+	else
+		printf 'SOURCE_DIRS=(\n'
+		for d in "${SOURCE_DIRS[@]}"; do
+			printf '\t%s\n' "$(shq "$d")"
+		done
+		printf ')\n'
+	fi
+}
+
+
+
+
+
