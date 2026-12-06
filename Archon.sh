@@ -1128,3 +1128,29 @@ engine_prepare() {
 	ENG_KEEP=$(( 10#$KEEP_LAST ))
 	return 0
 }
+
+
+engine_validate_sources() {
+	VALIDATED_DIRS=()
+	local dir real
+	for dir in "${SOURCE_DIRS[@]}"; do
+		if [[ ! -d "$dir" ]]; then
+			emit ERROR "Source directory not found: $dir"
+			return 1
+		fi
+
+		real="$(realpath -e -- "$dir")"
+		if [[ "$real" == "/" ]]; then
+			emit ERROR "Backing up the root directory is not supported."
+			return 1
+		fi
+
+		VALIDATED_DIRS+=("$real")
+		emit INFO "Source directory: $real"
+	done
+	return 0
+}
+
+
+
+
