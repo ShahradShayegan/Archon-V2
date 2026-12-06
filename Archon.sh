@@ -738,6 +738,22 @@ write_config() {
 			printf '\t%s\n' "$(shq "$d")"
 		done
 		printf ')\n'
+
+	fi
+	printf '\n# Required: where backup archives are stored\n'
+	printf 'BACKUP_DIR=%s\n' "$(shq "$BACKUP_DIR")"
+
+	printf '\n# Optional: archive filename prefix (letters, digits, . _ - only)\n'
+	printf 'BACKUP_PREFIX=%s\n' "$(shq "$BACKUP_PREFIX")"
+
+	printf '\n# Optional: timestamp format used in the filename (see "man date")\n'
+	printf 'DATE_FORMAT=%s\n' "$(shq "$DATE_FORMAT")"
+
+	printf '\n# Optional: keep only the newest N archives (0 = keep everything)\n'
+	if [[ "$KEEP_LAST" =~ ^[0-9]+$ ]]; then
+		printf 'KEEP_LAST=%s\n' "$KEEP_LAST"
+	else
+		printf 'KEEP_LAST=%s\n' "$(shq "$KEEP_LAST")"
 	fi
 }
 
