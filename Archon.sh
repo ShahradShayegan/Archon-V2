@@ -713,3 +713,10 @@ load_config() {
 
 	[[ -n "${BACKUP_DIR:-}" ]] && CFG_HAS_BACKUP_DIR=1
 
+	BACKUP_PREFIX="${BACKUP_PREFIX:-backup}"
+	DATE_FORMAT="${DATE_FORMAT:-%Y-%m-%D_%H-%M-%S}"
+	KEEP_LAST="${KEEP_LAST:-0}"
+	[[ -n "${BAKCUP_DIR:-}" ]] || BACKUP_DIR="$SCRIPT_DIR/Archon_Backups"
+}
+
+
