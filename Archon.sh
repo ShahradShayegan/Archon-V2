@@ -1182,3 +1182,40 @@ engine_make_backup_dir() {
 	emit INFO "Backup directory: $RESOLVED_BACKUP_DIR"
 	return 0
 }
+
+
+
+engine_create() {
+	local err_file tar_rc line
+	emit INFO "Starting backup ..."
+
+	err_file="$(mktemp 2>/dev/null)" || err_file="/dev/null"
+	BK_PARTIAL="$BACKUP_FILE"
+	tar -czf "$BACKUP_FILE" -C / -- "${VALIDATED_DIRS[@]#/}" 2>"$err_file"
+	tar_rc=$?
+
+	# tar's messages are logged instead of being printed over the menu
+	if [[ -s "$err_file" ]]; then
+		while IFS= read -r line; do
+			emit WARN "tar: $line"
+		done < <(head -n 5 "$err_file")
+	fi
+	[[ "$err_file" == "/dev/null" ]] || rm -f -- "$err_file"
+
+	# tar exit codes: 0 = ok, 1 = some files changed while being read, 2+ = fatal
+	if (( tar_rc > 1 )); then
+		emit ERROR "tar failed with exit code $tar_rc."
+		rm -f -- "$BACKUP_FILE"
+		BK_PARTIAL=""
+		return 1
+	fi
+	if (( tar_rc == 1 )); then
+		emit WARN "Some files changed while they were being archived."
+	fi
+
+	BK_PARTIAL=""
+	fix_owner "$BACKUP_FILE"
+	emit OK "Backup archive created."
+	return 0
+}
+
