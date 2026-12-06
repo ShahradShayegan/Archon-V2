@@ -666,3 +666,34 @@ edit_line() {
 	return $rc
 }
 
+
+
+
+# ------------ Configuration ------------
+
+SOURCE_DIR=()
+BACKUP_DIR=""
+
+BACKUP_PREFIX="backup"
+DATE_FORMAT="%Y-%m-%d_%H-%M-%S"
+KEEP_LAST=0
+
+# a flag varible for check the last configuration has backed up or not 
+CONFIG_BACKED_UP=0
+
+
+# a flag varible for check the configuration has the source dir's or not
+CFG_HAS_SOURCE_DIRS=0
+
+
+# a flag varible for check the configuration has the backup dir or not
+CFG_HAS_BACKUP_DIR=0
+
+
+
+load_config() {
+	unset SOURCE_SIR BACKUP_DIR BACKUP_PREFIX DATE_FORMAT KEEP_LAST
+
+	if [[ -f "$CONFIG_FILE" ]]; then
+		source "$CONFIG_FILE"
+
