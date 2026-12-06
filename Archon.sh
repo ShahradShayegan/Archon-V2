@@ -893,3 +893,45 @@ browse_dir() {
 			MENU_ITEMS+=("$name/")
 			ACT+=("dir:$name")
 		done
+
+		sel=0
+		if [[ -n "$focus" ]]; then
+			for i in "${!ACT[@]}"; do
+				if [[ "${ACT[i]}" == "dir:$focus" ]]; then sel=$i; break; fi
+			done
+			focus=""
+		fi
+
+		calc_layout
+		fit_path "$cur" $(( TW - 8 ))
+		if [[ "$mode" == "source" ]]; then
+			MENU_TITLE="Choose a directory to back up"
+		else
+			MENU_TITLE="Choose where backups are saved"
+		fi
+		MENU_INFO=("Folder: $REPLY")
+		(( hidden )) && MENU_INFO+=("(hidden folders are shown)")
+		if [[ ! -r "$cur" || ! -x "$cur" ]]; then
+			MENU_INFO+=("(cannot read this directory)")
+		fi
+		MENU_FOOTER="Enter: open  Backspace: up  .: hidden  Esc: cancel"
+
+		menu_run "$sel"
+
+		if (( MENU_CHOICE < 0 )); then
+			case "$MENU_KEY" in
+				ESC|QUIT) return 1 ;;
+				LEFT|BACKSPACE)
+					if [[ "$cur" != "/" ]]; then
+						focus="${cur##*/}"
+						cur="$(dirname "$cur")"
+					fi
+					;;
+				DOT) hidden=$(( 1 - hidden )) ;;
+			esac
+			continue
+		fi
+
+
+
+
