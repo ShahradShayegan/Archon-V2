@@ -1092,3 +1092,39 @@ flush_log_notice() {
 		LOG_NOTICE=""
 	fi
 }
+
+
+
+# ---------- Backup engine ----------
+
+ENG_DATE=""
+ENG_KEEP=0
+VALIDATED_DIRS=()
+RESOLVED_BACKUP_DIR=""
+BACKUP_FILE=""
+
+engine_prepare() {
+	if (( ${#SOURCE_DIRS[@]} == 0 )); then
+		emit ERROR "No source directories configured."
+		return 1
+	fi
+
+	if [[ ! "$BACKUP_PREFIX" =~ ^[A-Za-z0-9._-]+$ ]]; then
+		emit ERROR "BACKUP_PREFIX may only contain letters, digits, '.', '_' and '-': $BACKUP_PREFIX"
+		return 1
+	fi
+
+	ENG_DATE="$(date +"$DATE_FORMAT")"
+	if [[ -z "$ENG_DATE" || "$ENG_DATE" =~ [[:space:]/] ]]; then
+		emit ERROR "DATE_FORMAT produces an invalid filename part: $DATE_FORMAT"
+		return 1
+	fi
+
+	if [[ ! "$KEEP_LAST" =~ ^[0-9]+$ ]]; then
+		emit ERROR "KEEP_LAST must be a non-negative integer: $KEEP_LAST"
+		return 1
+	fi
+	# Force base 10 (so values like 08 are not read as octal)
+	ENG_KEEP=$(( 10#$KEEP_LAST ))
+	return 0
+}
