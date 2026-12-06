@@ -769,6 +769,48 @@ save_config() {
 
 
 
+
+	rm -f "$tmp"
+	message_box "Cannot save settings" err "Writing $CONFIG_FILE failed."  
+	return 1
 }
 
 
+
+is_inside() {
+	[[ "$1" == "$2" || "$1" == "$2/"* ]]
+}
+
+
+add_source() {
+	local p s pd
+	p="$(normalize_path "$1")"
+
+	if [[ ! -d "$p" ]]; then
+		message_box "Not a directory" err "$p is not an existing directory."
+		return 1
+	fi
+
+	if [[ "$p" == "/" ]]; then
+		message_box "Not allowed" err "Backing up the root directory (/) is not supported"
+		return 1
+	fi
+	for s in "${SOURCE_DIRS[@]}"; do 
+		if [[ "$s" == "$p" ]]; then
+			message_box "Already added" info "$p is already in the backup list."
+			return 1
+		fi
+	done
+
+
+	if [[ -n "$BACKUP_DIR" ]]; then
+		bd="$(normalize_path "$BACKUP_DIR")"
+		if is_inside "$bd" "$p"; then
+			message_box "Not allowed" err  "The backup destination ($bd) is inside this directory. Change the destination first or pick another directory."
+			return 1
+		fi
+	fi
+	
+	SOURCE_DIRS+=("$p")
+	save_config
+}
