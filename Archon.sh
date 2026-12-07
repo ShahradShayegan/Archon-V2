@@ -92,12 +92,12 @@ ESC=$'\e'
 C_RESET="${ESC}[0m"
 
 if [[ -z "${NO_COLOR:-}" ]]; then
-	C_SCREEN="${ESC}[0;97;44m"    				# white on blue
+	C_SCREEN="${ESC}[1;97;48;5;17m"  			# White on deep navy blue    
 	C_BOX="${ESC}[0;30;47m"					# black on white
 	C_TITLE_DEFAULT="${ESC}[1;34;47m"			# bold blue on white
 	C_TITLE_ERR="${ESC}[1;31;47m"				# bold red on white
 	C_TITLE_OK="${ESC}[1;32;47m"				# bold green on white
-	C_SEL="${ESC}[1;97;44m"           			# bold white on blue (selected row)
+	C_SEL="${ESC}[1;97;48;5;17m"          			# bold white on deep navy blue (selected row)
 	C_INPUT="${ESC}[1;30;46m"         			# bold black on cyan (input field)
 	C_SHADOW="${ESC}[0;30;40m"        			# black (drop shadow)
 else
